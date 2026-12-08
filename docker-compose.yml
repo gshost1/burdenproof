@@ -1,0 +1,32 @@
+# Local Board store for burdenproof. Loopback only: never expose Redis beyond 127.0.0.1.
+# protected-mode is off INSIDE the container because rootless Docker forwards the host port from a
+# non-loopback container address; the host-side publish (127.0.0.1:6379) is the access control.
+name: burdenproof
+services:
+  redis:
+    image: redis:8.4.0-alpine@sha256:4eec4565e45aa0b3966554c866bc73211e281b0b3d89fe9a33c982e6faca809d
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - noeviction
+      - --protected-mode
+      - "no"
+    ports:
+      - "127.0.0.1:6379:6379"
+    read_only: true
+    tmpfs:
+      - /data
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+    restart: unless-stopped

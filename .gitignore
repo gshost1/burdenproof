@@ -1,0 +1,17 @@
+node_modules/
+.env*
+*.key
+.eve/
+.output/
+dist/
+.vercel/
+.workflow-data/
+*.log
+!.env.example
+.next/
+.nitro/
+.DS_Store
+*.tsbuildinfo
+
+# Locally approved private reports and run artifacts (never commit)
+.burdenproof/

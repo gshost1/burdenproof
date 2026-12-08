@@ -1,0 +1,143 @@
+[
+  {
+    "title": "[HIGH] Path traversal in attachment download handler",
+    "description": "**File:** `src/routes/attachments.js` (lines 14, 19, 34)\n**Project:** demo-target\n**Severity:** HIGH  •  **Confidence:** high  •  **Slug:** `path-traversal`\n\n**Owners:** Files Platform (`files-platform`) · assignee alice@example.invalid (oncall)\n\n## Finding\n\n`getAttachment` takes `params.name` straight from the request path, runs `decodeURIComponent()` on it, and the resulting value flows into `createReadStream(filePath)` (line 34). Percent-encoded sequences such as `..%2F` survive URL parsing and decode to `../`, so an unauthenticated attacker may be able to read arbitrary files the server process can access, including `data/tenants.json` (API tokens) and `data/private/`.\n\n## Recommendation\n\nDo not decode user-controlled path segments before using them in filesystem calls. Resolve the final path and verify it stays inside `attachmentsDir`, and reject names containing separators.\n\n## Contributors\n\n- Alice Example <alice@example.invalid> (score 0.82)\n- Bob Example <bob@example.invalid> (score 0.31)\n",
+    "severity": "HIGH",
+    "labels": [
+      "security",
+      "project:demo-target",
+      "severity:HIGH",
+      "slug:path-traversal",
+      "confidence:high",
+      "owning-team:files-platform"
+    ],
+    "assignee": "alice@example.invalid",
+    "metadata": {
+      "projectId": "demo-target",
+      "filePath": "src/routes/attachments.js",
+      "lineNumbers": [
+        14,
+        19,
+        34
+      ],
+      "severity": "HIGH",
+      "vulnSlug": "path-traversal",
+      "confidence": "high",
+      "discoveredAt": "2026-12-08T09:12:44.512Z",
+      "runId": "ds_run_20261208_0912",
+      "owners": {
+        "assignee": "alice@example.invalid",
+        "assigneeSource": "oncall",
+        "teams": [
+          {
+            "name": "Files Platform",
+            "slug": "files-platform"
+          }
+        ],
+        "oncall": [
+          {
+            "name": "Alice Example",
+            "email": "alice@example.invalid",
+            "github_username": "alice-example"
+          }
+        ],
+        "managers": [
+          {
+            "email": "carol@example.invalid"
+          }
+        ],
+        "contributors": [
+          {
+            "name": "Alice Example",
+            "email": "alice@example.invalid",
+            "github_username": "alice-example",
+            "score": 0.82
+          },
+          {
+            "name": "Bob Example",
+            "email": "bob@example.invalid",
+            "score": 0.31
+          }
+        ],
+        "recentCommitters": [
+          {
+            "name": "Bob Example",
+            "email": "bob@example.invalid",
+            "date": "2026-11-30T16:02:11.000Z"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "title": "[MEDIUM] Static file handler path containment relies on string prefix",
+    "description": "**File:** `src/routes/static.js` (lines 16, 22, 23)\n**Project:** demo-target\n**Severity:** MEDIUM  •  **Confidence:** low  •  **Slug:** `path-traversal`\n\n## Finding\n\n`serveStatic` decodes the request path and resolves it against the public root, then checks `filePath.startsWith(root)`. The resolve step normalizes `..` segments, so classic traversal out of the root appears to be blocked, but string-prefix containment checks can be fragile. Exploitability is unclear.\n\n## Recommendation\n\nPrefer `path.relative()`-based containment or compare against `root + path.sep`.\n\n## Revalidation\n\n**Verdict:** uncertain\n\nCould not construct a request that escapes the public root during revalidation.\n",
+    "severity": "MEDIUM",
+    "labels": [
+      "security",
+      "project:demo-target",
+      "severity:MEDIUM",
+      "slug:path-traversal",
+      "confidence:low",
+      "revalidation:uncertain",
+      "missing-owner"
+    ],
+    "metadata": {
+      "projectId": "demo-target",
+      "filePath": "src/routes/static.js",
+      "lineNumbers": [
+        16,
+        22,
+        23
+      ],
+      "severity": "MEDIUM",
+      "vulnSlug": "path-traversal",
+      "confidence": "low",
+      "discoveredAt": "2026-12-08T09:12:44.512Z",
+      "runId": "ds_run_20261208_0912",
+      "revalidation": {
+        "verdict": "uncertain",
+        "reasoning": "path.resolve() collapses '..' segments and the result is compared against the public root; no escape found in three attempts."
+      },
+      "owners": {
+        "teams": [],
+        "oncall": [],
+        "managers": [],
+        "contributors": [],
+        "recentCommitters": []
+      }
+    }
+  },
+  {
+    "title": "[LOW] No rate limiting on note creation",
+    "description": "**File:** `src/routes/notes.js` (lines 25)\n**Project:** demo-target\n**Severity:** LOW  •  **Confidence:** medium  •  **Slug:** `missing-rate-limit`\n\n## Finding\n\n`createNote` accepts unlimited requests per token. An authenticated client can create notes without bound (memory growth in the in-process store).\n\n## Recommendation\n\nAdd a per-tenant rate limit and a cap on stored notes.\n",
+    "severity": "LOW",
+    "labels": [
+      "security",
+      "project:demo-target",
+      "severity:LOW",
+      "slug:missing-rate-limit",
+      "confidence:medium",
+      "missing-owner"
+    ],
+    "metadata": {
+      "projectId": "demo-target",
+      "filePath": "src/routes/notes.js",
+      "lineNumbers": [
+        25
+      ],
+      "severity": "LOW",
+      "vulnSlug": "missing-rate-limit",
+      "confidence": "medium",
+      "discoveredAt": "2026-12-08T09:12:44.512Z",
+      "runId": "ds_run_20261208_0912",
+      "owners": {
+        "teams": [],
+        "oncall": [],
+        "managers": [],
+        "contributors": [],
+        "recentCommitters": []
+      }
+    }
+  }
+]

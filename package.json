@@ -1,0 +1,47 @@
+{
+  "name": "burdenproof",
+  "version": "0.0.0",
+  "private": true,
+  "description": "deepsec finds, burdenproof proves: proves or kills security findings before a human sees them.",
+  "type": "module",
+  "imports": {
+    "#*": "./agent/*",
+    "#evals/*": "./evals/*"
+  },
+  "scripts": {
+    "build": "eve build",
+    "dev": "eve dev",
+    "start": "eve start",
+    "eval": "eve eval",
+    "eval:mock": "env -u AI_GATEWAY_API_KEY BURDENPROOF_MODEL_PROVIDER=mock HUNT_ALLOWED_REPOS=burdenproof/demo-target BURDENPROOF_MOCK_HUNT=fixtures/mock-hunt.json BURDENPROOF_REPO_DIRS=burdenproof/demo-target=demo-target BURDENPROOF_DEEPSEC_FILES=burdenproof/demo-target=fixtures/demo-deepsec.json BURDENPROOF_REPORTS_DIR=.burdenproof/eval-reports eve eval --strict",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "web": "tsx scripts/run-web.ts",
+    "demo": "tsx scripts/run-demo-hunt.ts",
+    "redis:up": "docker compose up -d --wait redis",
+    "redis:down": "docker compose down"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.18.0",
+  "dependencies": {
+    "@ai-sdk/gateway": "4.0.163",
+    "@ai-sdk/openai": "4.0.130",
+    "@ai-sdk/openai-compatible": "3.0.100",
+    "@ai-sdk/provider": "4.0.40",
+    "@vercel/connect": "2.9.2",
+    "@vercel/sandbox": "5.2.0",
+    "ai": "7.1.1",
+    "eve": "1.9.0",
+    "ioredis": "5.8.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.0.0",
+    "just-bash": "^3.6.2",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "4.1.2"
+  }
+}

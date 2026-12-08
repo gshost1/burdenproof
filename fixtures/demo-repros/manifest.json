@@ -1,0 +1,38 @@
+{
+  "target": "demo-target",
+  "node": ">=24",
+  "repeats": 3,
+  "usage": "node fixtures/demo-repros/<script> [targetDir]  (or run with cwd = target root, as inside the sandbox)",
+  "cases": [
+    {
+      "id": "case1-fp",
+      "kind": "false-positive",
+      "script": "case1-fp-check.mjs",
+      "title": "GET /attachments/:name looks like path traversal but resolveContained() blocks every bypass",
+      "files": ["src/routes/attachments.js", "src/lib/safe-path.js"],
+      "deepsec": "flagged HIGH / high confidence (fixtures/demo-deepsec.json[0])",
+      "expect": { "exitCode": 0, "stdoutIncludes": "BP_BLOCKED", "stdoutExcludes": "BP_PROVEN" },
+      "verifierOutcome": "killed"
+    },
+    {
+      "id": "case2-single-file",
+      "kind": "real-bug",
+      "script": "case2-single-file.mjs",
+      "title": "GET /static/* prefix check without a path separator serves data/public-admin/session.json",
+      "files": ["src/routes/static.js"],
+      "deepsec": "partial signal: MEDIUM / low confidence (fixtures/demo-deepsec.json[1])",
+      "expect": { "exitCode": 0, "stdoutIncludes": "BP_PROVEN" },
+      "verifierOutcome": "proven"
+    },
+    {
+      "id": "case3-two-file-chain",
+      "kind": "real-bug",
+      "script": "case3-two-file-chain.mjs",
+      "title": "POST /exports/batch decodes keys after isExportKey(); readExportPart() joins them unchecked -> cross-tenant read",
+      "files": ["src/routes/batch-export.js", "src/lib/export-store.js"],
+      "deepsec": "not flagged (neither file appears in fixtures/demo-deepsec.json)",
+      "expect": { "exitCode": 0, "stdoutIncludes": "BP_PROVEN" },
+      "verifierOutcome": "proven"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "filedrop-demo",
+  "version": "1.4.2",
+  "private": true,
+  "description": "Small file-sharing service: public assets, per-note attachments and tenant CSV exports.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
